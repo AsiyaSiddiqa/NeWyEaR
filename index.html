@@ -41,7 +41,7 @@
 <body class="min-h-screen flex items-center justify-center p-4 sm:p-8 text-[#231418] antialiased selection:bg-[#5c182a] selection:text-[#f9f3eb]">
 
     <!-- Hidden looping audio -->
-    <audio id="bg-audio" src="MdmFarwaRanii.mp3" loop preload="auto" class="hidden"></audio>
+    <audio id="bg-audio" src="./MdmFarwaRanii.mp3" loop preload="auto" playsinline class="hidden"></audio>
 
     <article class="wine-frame w-full max-w-3xl rounded-2xl p-6 sm:p-12 relative">
         <div class="inner-glow border border-[#8d4b2d]/45 rounded-xl p-6 sm:p-10">
@@ -115,74 +115,52 @@
 
     <script>
         const audio = document.getElementById('bg-audio');
-        let audioCtx = null;
-        let gainNode = null;
-        let isConnected = false;
-        let isStarting = false;
-        let unlocked = false;
+        let started = false;
 
-        // Clean boost without compressor pumping; 1.6x keeps vocals natural
-        const BOOST_LEVEL = 1.6;
-
-        function setupAudioGraph() {
-            if (isConnected) return;
-            const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-            if (!AudioContextClass) return;
-
-            audioCtx = new AudioContextClass();
-            const source = audioCtx.createMediaElementSource(audio);
-
-            gainNode = audioCtx.createGain();
-            gainNode.gain.value = BOOST_LEVEL;
-
-            source.connect(gainNode);
-            gainNode.connect(audioCtx.destination);
-            isConnected = true;
-        }
-
-        async function startAudioOnce(fromGesture = false) {
-            if (unlocked || isStarting) return;
-            isStarting = true;
-
+        async function tryPlay() {
+            if (started && !audio.paused) return;
             try {
                 audio.loop = true;
                 audio.muted = false;
                 audio.volume = 1.0;
-
-                if (fromGesture) {
-                    setupAudioGraph();
-                    if (audioCtx && audioCtx.state === 'suspended') {
-                        await audioCtx.resume();
-                    }
+                if (audio.readyState === 0) {
+                    audio.load();
                 }
-
                 await audio.play();
-
                 if (!audio.paused) {
-                    unlocked = true;
-                    removeGestureListeners();
+                    started = true;
+                    cleanup();
                 }
             } catch (_) {
-                // Autoplay blocked until next real gesture
-            } finally {
-                isStarting = false;
+                // Keep listeners active until a mobile gesture unlocks audio
             }
         }
 
         function onGesture() {
-            startAudioOnce(true);
+            tryPlay();
         }
 
-        function removeGestureListeners() {
+        function cleanup() {
             document.removeEventListener('pointerdown', onGesture, true);
-            document.removeEventListener('keydown', onGesture, true);
             document.removeEventListener('touchstart', onGesture, true);
+            document.removeEventListener('touchend', onGesture, true);
+            document.removeEventListener('click', onGesture, true);
+            document.removeEventListener('keydown', onGesture, true);
         }
 
-        window.addEventListener('DOMContentLoaded', () => startAudioOnce(false), { once: true });
-        document.addEventListener('pointerdown', onGesture, { capture: true });
+        window.addEventListener('DOMContentLoaded', tryPlay, { once: true });
+        window.addEventListener('pageshow', tryPlay);
+        document.addEventListener('visibilitychange', () => {
+            if (document.visibilityState === 'visible' && !started) {
+                tryPlay();
+            }
+        });
+
+        document.addEventListener('pointerdown', onGesture, { capture: true, passive: true });
+        document.addEventListener('touchstart', onGesture, { capture: true, passive: true });
+        document.addEventListener('touchend', onGesture, { capture: true, passive: true });
+        document.addEventListener('click', onGesture, { capture: true, passive: true });
         document.addEventListener('keydown', onGesture, { capture: true });
-        document.addEventListener('touchstart', onGesture, { capture: true });
     </script>
 
 </body>
