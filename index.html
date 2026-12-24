@@ -1,16 +1,17 @@
-<!DOCTYPE html>
-<html lang="en">
+<html>
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Happy New Year — Ms Farwa</title>
+    <title>Happy New Year</title>
     <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
     <style>
         body {
             background:
                 radial-gradient(circle at 22% 16%, rgba(190, 58, 96, 0.34), transparent 46%),
                 radial-gradient(circle at 82% 84%, rgba(235, 192, 128, 0.24), transparent 48%),
                 #12080c;
+            overflow-x: hidden;
         }
         .wine-frame {
             background: linear-gradient(180deg, #fcf6ee 0%, #f3e7d7 100%);
@@ -36,77 +37,121 @@
                 0 0 24px rgba(122, 34, 58, 0.45),
                 0 0 10px rgba(230, 204, 164, 0.25);
         }
+        .reveal-card {
+            opacity: 0;
+            transform: translateY(24px) scale(0.98);
+            transition: opacity 0.8s cubic-bezier(0.22, 1, 0.36, 1), transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+            pointer-events: none;
+        }
+        .reveal-card.is-visible {
+            opacity: 1;
+            transform: translateY(0) scale(1);
+            pointer-events: auto;
+        }
+        #gate-overlay {
+            transition: opacity 0.65s ease, visibility 0.65s ease;
+        }
+        #gate-overlay.is-hidden {
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+        }
+        .pulse-gold {
+            animation: pulseGold 2.2s infinite;
+        }
+        @keyframes pulseGold {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(230, 204, 164, 0.45), 0 12px 30px rgba(0, 0, 0, 0.45); }
+            50% { box-shadow: 0 0 0 12px rgba(230, 204, 164, 0), 0 16px 38px rgba(190, 58, 96, 0.45); }
+        }
+        .soft-float {
+            animation: softFloat 3.6s ease-in-out infinite;
+        }
+        @keyframes softFloat {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-4px); }
+        }
     </style>
 </head>
-<body class="min-h-screen flex items-center justify-center p-4 sm:p-8 text-[#231418] antialiased selection:bg-[#5c182a] selection:text-[#f9f3eb]">
+<body class="min-h-screen flex items-center justify-center p-2 sm:p-8 text-[#231418] antialiased selection:bg-[#5c182a] selection:text-[#f9f3eb]">
 
-    <!-- Hidden looping audio -->
     <audio id="bg-audio" src="./MdmFarwaRanii.mp3" loop preload="auto" playsinline class="hidden"></audio>
 
-    <article class="wine-frame w-full max-w-3xl rounded-2xl p-6 sm:p-12 relative">
-        <div class="inner-glow border border-[#8d4b2d]/45 rounded-xl p-6 sm:p-10">
-
-            <!-- Header -->
-            <div class="text-center mb-9">
-                <p class="text-[11px] uppercase tracking-[0.32em] text-[#7c3548] mb-3">
-                    New Year 2027 • Tribute
+    <div id="gate-overlay" class="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-[#12080c]/90 backdrop-blur-md">
+        <div class="wine-frame max-w-md w-full rounded-2xl p-5 sm:p-9 text-center">
+            <div class="inner-glow border border-[#8d4b2d]/45 rounded-xl p-5 sm:p-6">
+                <p class="text-[11px] uppercase tracking-[0.3em] text-[#7c3548] mb-2">
+                    My wishes for you this New Year
                 </p>
-                <h1 class="title-glow font-serif text-3xl sm:text-5xl font-semibold tracking-tight text-[#3d0e1b] leading-tight">
-                    Happy New Year In Advance
-                </h1>
-                <p class="name-glow font-serif italic text-2xl sm:text-3xl text-[#9a5c2a] mt-2">
+                <h2 class="font-serif text-3xl text-[#3d0e1b] font-semibold">
+                    Mam Farwa
+                </h2>
+                <button
+                    id="open-surprise-btn"
+                    type="button"
+                    class="pulse-gold mt-6 w-full py-3.5 px-6 rounded-xl bg-[#3d0e1b] hover:bg-[#541527] active:scale-[0.98] text-[#f9f3eb] font-serif text-lg tracking-wide border border-[#e6cca4]/70 transition cursor-pointer"
+                >
+                    Click here My Dear Tchr.. 🫂♥️
+                </button>
+            </div>
+        </div>
+    </div>
+    <article id="letter-card" class="reveal-card wine-frame w-full max-w-5xl rounded-2xl p-2 sm:p-12 relative">
+        <div class="inner-glow border border-[#8d4b2d]/45 rounded-xl p-1 sm:p-10">
+            <div class="text-center mb-6 sm:mb-9">
+                <h1 class="title-glow font-serif italic text-2xl sm:text-5xl font-bold tracking-wide bg-gradient-to-r from-[#3d0e1b] via-[#9a5c2a] to-[#3d0e1b] bg-clip-text text-transparent leading-tight">
+    Happy New Year In Advance
+</h1>
+                <p class="name-glow font-serif italic text-xl sm:text-3xl text-[#9b5c2a] mt-2">
                     Ms Farwa
                 </p>
-                <div class="mt-5 flex items-center justify-center gap-3 text-[11px] uppercase tracking-[0.25em] text-[#6d5459]">
-                    <span class="h-px w-12 bg-[#8d4b2d]/50 shadow-[0_0_8px_rgba(214,152,92,0.45)]"></span>
-                    <span>With Deepest Respect</span>
-                    <span class="h-px w-12 bg-[#8d4b2d]/50 shadow-[0_0_8px_rgba(214,152,92,0.45)]"></span>
+                <div class="mt-4 sm:mt-5 flex items-center justify-center gap-2 sm:gap-3 text-[10px] sm:text-[11px] uppercase tracking-[0.2em] sm:tracking-[0.25em] text-[#6d5459]">
+                    <span class="h-px w-8 sm:w-12 bg-[#8d4b2d]/50 shadow-[0_0_8px_rgba(214,152,92,0.45)]"></span>
+                    <span>With my Deepest Respect</span>
+                    <span class="h-px w-8 sm:w-12 bg-[#8d4b2d]/50 shadow-[0_0_8px_rgba(214,152,92,0.45)]"></span>
                 </div>
             </div>
-
-            <!-- Letter Body -->
-            <div class="bg-white/80 border border-[#b57a4a]/30 rounded-xl p-6 sm:p-9 space-y-5 text-[#2b1d21] text-base sm:text-[17px] leading-relaxed sm:leading-[1.95] shadow-[0_0_30px_rgba(214,152,92,0.12)]">
+            <div class="bg-white/85 border border-[#b57a4a]/30 rounded-xl px-4 py-5 sm:p-9 space-y-4 sm:space-y-5 text-[#2b1d21] text-[15px] sm:text-[17px] leading-[1.82] sm:leading-[1.95] break-words shadow-[0_0_30px_rgba(214,152,92,0.12)]">
                 <p class="font-medium text-[#3d0e1b]">
-                    Happy New Year in advance my dearest teacher ❤️🤍
+                  Happy New Year in advance to my dear Tchr.. ♥️♥️🥰
                 </p>
 
                 <p>
-                    My prayer is that Allah swt Blesses you with thousands of happinesses..
-                    May Allah swt grant peace to your heart nd soul.. accept your every prayer.. keep you smiling always..nd keep any sorrow far away from U.. May Allah grant you success nd honor in this world nd hereafter...Ameen summa Ameen.. All my prayers r for you...In sha Allah ..🤍🤍
+                    May every day of this year bring you happiness.. nd may no sorrow ever come near you... May Allah swt fulfill all your heart's wishes.. make you His beloved .. 
+                    keep you under His blessings nd give peace to your heart ...  May Allah swt keep your family always happy... Ameen summa Ameen .. May this yr bring you lots of success ... My heartfelt prayers r always with you.. 
+                    In sha Allah ta'ala...🤲🏻💞🫂
+
+
                 </p>
 
                 <p>
-                    I know I wasn't a good student at all..Nd kept dstrbng you by sending msgs.. Perhaps.. there was nothing good inside me.. but still..U listened to my words and replied...Thnkuu sooooo much for all of that..Jzakillah.. But now.. I'll never dstrb you in my life again..In sha Allah .. For all my mistakes.. nd whatever things of mine you did not like.. I'm truly sorryyy from the bottom of my heart...
-                    I deeply miss you..Nd will miss you throughout my entire life..I liked you a lot.. yu were my fvrt tchr.. I just didn't know how to express it properly...
-                    You must have noticed that my mood chngd quite quickly.. Many times I told you.. I would not msg again.. but I still texted you.. The reason is that I'm toooo much sensitive... A slight hurtful bhv would make me cry for days.. ND even a single bitter word would hurt me deeply...💔 Bcz of this sensitivity.. I might have seemed very strange to you... But with a sincere heart.. I never tried to misbehave.. from the bottom of my heart.. I always respected you Mam...
-                    Take care of yourself nd always stay happyyy.. My prayers will always be with you.. In sha Allah...
-                    You've always been the most special prsn to me nd always will be...💖💖
+                    I like you a lot ... Even after sooo much time .. I still like you the same way.. in fact even more ...♥️💕.. I could share everything with you... I never feared.. 🥰✨... I want you to stay happy nd pray for your protection...❣️🫂.. I wanted to meet you just once.. but you didn't meet me..🥹❤️‍🩹... Now i don't even want that..💔.. I just want to meet you in Jannah if you like... ♥️🤩
+                     I'm sorryyy from my heart for all my mistakes ..🥺😔
+                      I always cared for you nd respected you from my heart ... Sorry for anything I said this year that hurt you toooo...🥹🫂
+
+                       Ending contact with you hurts me a lot every day... 💔
+                       I don't think I'll message you again 🥹... Can I tell you one thing? .. It must seem weird to U that I say this repeatedly ... Nobody's heart wants to leave someone they like .. but I have no choice...❤️‍🩹😔.. Otherwise I would talk to you 2 3 times a day for my whole life 🥹🫂🫂... You understand me well ... Maybe you'll understand why I leave 😔... Every time it hurts me soooo much... 🥹😒..I was nothing.. but you treated me sooo well ... you taught me nd helped meee move forward... I will always be grateful to you ..♥️🫂💞 ..
+                        I told you many times nd I'm telling you one last time.. you are very great nd my most fvrt...🫶🏻✨..Your name is Forever First in my prayers ... 🫂..My respect nd affection for you will always stay in my heart...♥️ ..Sorry for everything .. nd heartfelt thnks for everything... ♥️🥹
+
                 </p>
 
                 <p>
-                    On this New Year.. I want to say to you that..!! you r the best tchr in this world.. Nd I was so blessed to have a tchr like you...
-                    ND for the very last time.. I'm really really sorry for everything..Nd thnkuuu sooo much for your encouragement.. your help.. Nd everything you did for meee...
-                    This is my last msg that I'm sending.. After this.. I'll never dstrb you again by sending any msg through anyone...
-                    I told you in advance bcz.. perhaps on that day you might not had time for my msg..❤️‍🩹🥰
+                    Best of luck for the new year... Allah Hafiz... Take care ... Once again.. Happy New Year in advance.. nd for everything next toooo ..!! happy birthday ..  Tchrz' Day..  Eid Mubarak ..everything... I don't like sending messages through someone who
+                     might read them ... otherwise I would said it then... Fe aman Allah... 🫂♥️💙
+                      Mn hr br ap sy kehti thi mra naam yd rkhiay ga .. Prr es br ni keh ri .. Ap bhool jaeye ga mjy b ar mra naam b😊...
+                      I want to give you a title... "MY GOLDEN CHAPTER" ... Also want to tell you that ... you r the most gentle Tchr in this world.. nd always a safe place.. 💖💖🫂
                 </p>
 
                 <p class="font-medium text-[#3d0e1b]">
-                    Once again Happy New Year my Dear Tchr...ND Allah Hafiz... 🫂🤍❤️
-                </p>
-
-                <p class="font-serif italic text-lg text-[#7c3548]">
-                    Assalamualaikum .. !!
+                    I deeply miss you mdm Farwa jiiii.. 🫂♥️
                 </p>
             </div>
-
-            <!-- Signature Footer -->
-            <div class="mt-8 pt-6 border-t border-[#5c182a]/20 flex flex-col sm:flex-row items-center justify-between gap-4">
-                <span class="text-xs uppercase tracking-[0.2em] text-[#6d5459]">
-                    Forever grateful for every lesson
+            <div class="mt-6 sm:mt-8 pt-5 sm:pt-6 border-t border-[#5c182a]/20 flex flex-col sm:flex-row items-center justify-between gap-4">
+                <span class="text-xs uppercase tracking-[0.2em] text-[#6d5459] text-center sm:text-left">
+                    Forever grateful for every lesson & for your ultimate kindness,
                 </span>
-                <div class="seal-glow bg-[#3d0e1b] text-[#f9f3eb] px-6 py-3 rounded-lg border border-[#e6cca4]/65 text-center sm:text-right">
+                <div class="seal-glow bg-[#3d0e1b] text-[#f9f3eb] px-6 py-3 rounded-lg border border-[#e6cca4]/65 text-center sm:text-right w-full sm:w-auto">
                     <span class="block text-[11px] uppercase tracking-widest text-[#e6cca4]">Always your student</span>
-                    <span class="font-serif text-lg font-semibold tracking-wide">Asiya Siddiqa</span>
+                    <span class="font-sans italic text-lg font-semibold tracking-wide">Asiya Siddiqa</span>
                 </div>
             </div>
 
@@ -115,52 +160,93 @@
 
     <script>
         const audio = document.getElementById('bg-audio');
-        let started = false;
+        const gateOverlay = document.getElementById('gate-overlay');
+        const openBtn = document.getElementById('open-surprise-btn');
+        const letterCard = document.getElementById('letter-card');
 
-        async function tryPlay() {
-            if (started && !audio.paused) return;
+        const colors = ['#e6cca4', '#be3a60', '#ffd166', '#fcf6ee', '#d4985c'];
+        let isOpened = false;
+        let lastScrollPop = 0;
+        let sideToggle = false;
+
+        function launchPartyPoppers() {
+            confetti({
+                particleCount: 110,
+                spread: 85,
+                origin: { y: 0.58 },
+                colors
+            });
+
+            setTimeout(() => {
+                confetti({
+                    particleCount: 65,
+                    angle: 60,
+                    spread: 60,
+                    origin: { x: 0.05, y: 0.72 },
+                    colors
+                });
+                confetti({
+                    particleCount: 65,
+                    angle: 120,
+                    spread: 60,
+                    origin: { x: 0.95, y: 0.72 },
+                    colors
+                });
+            }, 220);
+
+            setTimeout(() => {
+                confetti({
+                    particleCount: 55,
+                    spread: 110,
+                    startVelocity: 35,
+                    gravity: 0.85,
+                    origin: { y: 0.35 },
+                    colors
+                });
+            }, 520);
+        }
+
+        function launchScrollPopper() {
+            const now = Date.now();
+            if (now - lastScrollPop < 900) return;
+            lastScrollPop = now;
+
+            sideToggle = !sideToggle;
+            confetti({
+                particleCount: 32,
+                angle: sideToggle ? 62 : 118,
+                spread: 55,
+                startVelocity: 32,
+                origin: { x: sideToggle ? 0.08 : 0.92, y: 0.78 },
+                colors
+            });
+        }
+
+        async function startAudio() {
             try {
                 audio.loop = true;
                 audio.muted = false;
                 audio.volume = 1.0;
-                if (audio.readyState === 0) {
-                    audio.load();
-                }
+                if (audio.readyState === 0) audio.load();
                 await audio.play();
-                if (!audio.paused) {
-                    started = true;
-                    cleanup();
-                }
-            } catch (_) {
-                // Keep listeners active until a mobile gesture unlocks audio
-            }
+            } catch (_) {}
         }
 
-        function onGesture() {
-            tryPlay();
-        }
+        openBtn.addEventListener('click', async () => {
+            isOpened = true;
+            launchPartyPoppers();
+            await startAudio();
 
-        function cleanup() {
-            document.removeEventListener('pointerdown', onGesture, true);
-            document.removeEventListener('touchstart', onGesture, true);
-            document.removeEventListener('touchend', onGesture, true);
-            document.removeEventListener('click', onGesture, true);
-            document.removeEventListener('keydown', onGesture, true);
-        }
-
-        window.addEventListener('DOMContentLoaded', tryPlay, { once: true });
-        window.addEventListener('pageshow', tryPlay);
-        document.addEventListener('visibilitychange', () => {
-            if (document.visibilityState === 'visible' && !started) {
-                tryPlay();
-            }
+            gateOverlay.classList.add('is-hidden');
+            requestAnimationFrame(() => {
+                letterCard.classList.add('is-visible');
+            });
         });
 
-        document.addEventListener('pointerdown', onGesture, { capture: true, passive: true });
-        document.addEventListener('touchstart', onGesture, { capture: true, passive: true });
-        document.addEventListener('touchend', onGesture, { capture: true, passive: true });
-        document.addEventListener('click', onGesture, { capture: true, passive: true });
-        document.addEventListener('keydown', onGesture, { capture: true });
+        window.addEventListener('scroll', () => {
+            if (!isOpened) return;
+            launchScrollPopper();
+        }, { passive: true });
     </script>
 
 </body>
